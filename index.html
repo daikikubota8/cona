@@ -1618,7 +1618,7 @@
         <select id="store-filter-pref" onchange="filterStores()" style="width:130px;margin:0;">
           <option value="">エリア：全て</option>
         </select>
-        <select id="store-sort" onchange="filterStores()" style="width:170px;margin:0;" aria-label="並び替え">
+        <select id="store-sort" onchange="filterStores()" style="width:190px;margin:0;" aria-label="並び替え">
           <option value="">並び替え：標準</option>
           <option value="tsubo-desc">坪数：大きい順（降順）</option>
           <option value="tsubo-asc">坪数：小さい順（昇順）</option>
@@ -1626,6 +1626,8 @@
           <option value="rent-asc">家賃：安い順（昇順）</option>
           <option value="tp-desc">坪単価：高い順（降順）</option>
           <option value="tp-asc">坪単価：安い順（昇順）</option>
+          <option value="sales-desc">月平均売上：高い順（降順）</option>
+          <option value="sales-asc">月平均売上：低い順（昇順）</option>
         </select>
       </div>
     </div>
@@ -1641,12 +1643,14 @@
             <th style="width:55px">席数</th>
             <th style="cursor:pointer;user-select:none;" onclick="sortStoresBy('rent')" id="sth-rent" title="クリックで昇順/降順を切替">家賃</th>
             <th style="cursor:pointer;user-select:none;" onclick="sortStoresBy('tp')" id="sth-tp" title="クリックで昇順/降順を切替">坪単価</th>
+            <th style="cursor:pointer;user-select:none;" onclick="sortStoresBy('sales')" id="sth-sales" title="2026年1〜11月の月次売上の平均。クリックで昇順/降順を切替">月平均売上</th>
           </tr>
         </thead>
         <tbody id="store-tbody"></tbody>
       </table>
       <div id="store-empty" class="empty" style="display:none;"><div class="empty-icon">🔍</div>該当する店舗がありません</div>
     </div>
+    <p class="sa-note" id="store-sales-note">※月平均売上＝2026年1〜11月の月次売上の平均（出典：Book1.xlsx）。売上0円の月、2026年中に開店した店舗の開店月（日割りのため）、および蒲田店の7月（再開直後のため）は除外しています。売上データがない月は含めず、11か月に満たない店舗は店名右の「○か月平均」で表示しています。</p>
     <div style="font-size:11px;color:var(--text-muted);margin-top:8px;text-align:right;" id="store-count"></div>
   </div>
 
@@ -2197,57 +2201,57 @@ function seedFaqs() {
 
 // ─── 店舗一覧 ─────────────────────────────
 const STORES = [
-  {t:'ラ', n:'CONA 渋谷店',              open:'2008/10/01', fl:'1階',       tsubo:9,    seats:15,  rent:320000,  pref:'東京都'},
-  {t:'ラ', n:'UeCONA 道玄坂離れ店',      open:'2010/08/17', fl:'地下1階',   tsubo:22,   seats:50,  rent:518400,  pref:'東京都'},
-  {t:'ラ', n:'CONA 新宿三丁目店',        open:'2011/02/02', fl:'1階',       tsubo:17,   seats:45,  rent:0,       pref:'東京都'},
-  {t:'ラ', n:'UeCONA 田町店',            open:'2011/03/03', fl:'1階',       tsubo:12,   seats:21,  rent:331482,  pref:'東京都'},
-  {t:'直', n:'CONA 上野店',              open:'2011/10/28', fl:'地下1階',   tsubo:22,   seats:37,  rent:641870,  pref:'東京都'},
-  {t:'ラ', n:'CONA 幡ヶ谷店',            open:'2011/11/28', fl:'1階',       tsubo:25,   seats:52,  rent:450000,  pref:'東京都'},
-  {t:'ラ', n:'CONA 分倍河原店',          open:'2012/08/06', fl:'1階',       tsubo:9,    seats:20,  rent:250000,  pref:'東京都'},
-  {t:'直', n:'CONA 川崎店',              open:'2013/04/26', fl:'1階',       tsubo:28,   seats:65,  rent:832800,  pref:'神奈川県'},
-  {t:'ラ', n:'CONA 市川店',              open:'2013/12/09', fl:'1階',       tsubo:24,   seats:55,  rent:371429,  pref:'千葉県'},
-  {t:'直', n:'CONA 歌舞伎町店',          open:'2014/02/28', fl:'1階',       tsubo:23,   seats:50,  rent:899700,  pref:'東京都'},
-  {t:'直', n:'CONA 麻布十番店',          open:'2014/03/18', fl:'1階',       tsubo:23.5, seats:38,  rent:570000,  pref:'東京都'},
-  {t:'ラ', n:'CONA 大塚店',              open:'2014/07/08', fl:'1階',       tsubo:15,   seats:40,  rent:250000,  pref:'東京都'},
-  {t:'ラ', n:'CONA 川越店',              open:'2015/01/25', fl:'1階',       tsubo:23,   seats:54,  rent:413280,  pref:'埼玉県'},
-  {t:'ラ', n:'CONA 小岩店',              open:'2015/02/23', fl:'1〜2階',    tsubo:21.5, seats:47,  rent:280000,  pref:'東京都'},
-  {t:'直', n:'CONA 所沢店',              open:'2015/02/26', fl:'1階',       tsubo:19.5, seats:56,  rent:670000,  pref:'埼玉県'},
-  {t:'ラ', n:'CONA 長野伊那店',          open:'2015/09/24', fl:'1〜2階',    tsubo:28,   seats:78,  rent:140000,  pref:'長野県'},
-  {t:'ラ', n:'CONA 八王子店',            open:'2015/10/14', fl:'1階',       tsubo:26.5, seats:60,  rent:610420,  pref:'東京都'},
-  {t:'ラ', n:'CONA 江古田店',            open:'2015/10/22', fl:'地下1〜1階',tsubo:18.2, seats:40,  rent:230000,  pref:'東京都'},
-  {t:'直', n:'CONA 恵比寿店',            open:'2016/01/22', fl:'1階',       tsubo:16,   seats:31,  rent:378000,  pref:'東京都'},
-  {t:'ラ', n:'CONA 千葉駅前店',          open:'2016/04/05', fl:'地下1階',   tsubo:30.1, seats:54,  rent:301200,  pref:'千葉県'},
-  {t:'直', n:'CONA 大宮店',              open:'2016/04/06', fl:'1階',       tsubo:30,   seats:78,  rent:1200000, pref:'埼玉県'},
-  {t:'直', n:'CONA 町田店',              open:'2016/10/27', fl:'1〜3階',    tsubo:26.2, seats:47,  rent:555556,  pref:'東京都'},
-  {t:'ラ', n:'CONA 沼津店',              open:'2016/11/11', fl:'1階',       tsubo:30,   seats:79,  rent:350000,  pref:'静岡県'},
-  {t:'直', n:'CONA 蒲田店',              open:'2016/11/17', fl:'1階',       tsubo:24,   seats:51,  rent:450000,  pref:'東京都'},
-  {t:'ラ', n:'CONA 鹿児島天文館店',      open:'2017/04/28', fl:'地下1階',   tsubo:40,   seats:60,  rent:150000,  pref:'鹿児島県'},
-  {t:'ラ', n:'CONA 新越谷ヴァリエ店',   open:'2017/05/01', fl:'1階',       tsubo:40,   seats:90,  rent:1000000, pref:'埼玉県'},
-  {t:'直', n:'CONA 渋谷宇田川店',        open:'2017/05/01', fl:'1階',       tsubo:24,   seats:53,  rent:960000,  pref:'東京都'},
-  {t:'直', n:'CONA たまプラーザ店',      open:'2017/08/07', fl:'1階',       tsubo:24,   seats:62,  rent:430000,  pref:'神奈川県'},
-  {t:'直', n:'CONA 立川店',              open:'2017/08/10', fl:'1階',       tsubo:26,   seats:54,  rent:897750,  pref:'東京都'},
-  {t:'直', n:'CONA 横浜鶴屋町店',        open:'2017/09/12', fl:'1階',       tsubo:31.5, seats:70,  rent:950000,  pref:'神奈川県'},
-  {t:'ラ', n:'CONA 五反田店',            open:'2018/04/20', fl:'1階',       tsubo:19.2, seats:52,  rent:596820,  pref:'東京都'},
-  {t:'ラ', n:'CONA 熊本店',              open:'2018/04/25', fl:'2階',       tsubo:45,   seats:79,  rent:320000,  pref:'熊本県'},
-  {t:'直', n:'CONA 船橋店',              open:'2018/05/23', fl:'1階',       tsubo:42,   seats:80,  rent:1600000, pref:'千葉県'},
-  {t:'ラ', n:'CONABacca 府中店',         open:'2018/08/07', fl:'1階',       tsubo:21.9, seats:42,  rent:394000,  pref:'東京都'},
-  {t:'直', n:'CONA 溝の口店',            open:'2019/11/28', fl:'1階',       tsubo:21.1, seats:42,  rent:450000,  pref:'神奈川県'},
-  {t:'ラ', n:'CONA 西新宿小滝橋通り店', open:'2020/07/13', fl:'1階',       tsubo:20.4, seats:39,  rent:550000,  pref:'東京都'},
-  {t:'直', n:'CONA 錦糸町店',            open:'2021/03/12', fl:'1〜2階',    tsubo:36,   seats:60,  rent:770000,  pref:'東京都'},
-  {t:'直', n:'CONA 柏店',                open:'2021/08/23', fl:'地下1階',   tsubo:47.4, seats:64,  rent:503900,  pref:'千葉県'},
-  {t:'ラ', n:'CONA 甲府店',              open:'2022/02/22', fl:'1階',       tsubo:21.9, seats:52,  rent:289608,  pref:'山梨県'},
-  {t:'ラ', n:'CONA 木更津店',            open:'2022/07/28', fl:'1階',       tsubo:27.6, seats:50,  rent:242000,  pref:'千葉県'},
-  {t:'直', n:'CONA 津田沼店',            open:'2024/04/25', fl:'1階',       tsubo:33.5, seats:79,  rent:700000,  pref:'千葉県'},
-  {t:'ラ', n:'CONA 四日市駅前店',        open:'2024/06/21', fl:'2階',       tsubo:18.6, seats:47,  rent:150000,  pref:'三重県'},
-  {t:'ラ', n:'CONA 大井町店',            open:'2024/07/13', fl:'1〜2階',    tsubo:20,   seats:42,  rent:570000,  pref:'東京都'},
-  {t:'直', n:'CONA 田町芝浦店',          open:'2025/01/28', fl:'1階',       tsubo:21.7, seats:52,  rent:1000000, pref:'東京都'},
-  {t:'直', n:'CONA 京急蒲田店',          open:'2025/08/26', fl:'1〜2階',    tsubo:27.8, seats:56,  rent:950000,  pref:'東京都'},
-  {t:'直', n:'CONA 西新宿一丁目店',      open:'2025/09/20', fl:'1階',       tsubo:49.8, seats:112, rent:1755800, pref:'東京都'},
-  {t:'直', n:'CONA 新宿東南口店',        open:'2025/10/21', fl:'1階',       tsubo:30,   seats:78,  rent:1840000, pref:'東京都'},
-  {t:'ラ', n:'CONA 大森店',              open:'2026/02/25', fl:'2階',       tsubo:32,   seats:65,  rent:616000,  pref:'東京都'},
-  {t:'直', n:'CONA 横浜西口店',          open:'2026/04/12', fl:'1階',       tsubo:21.3, seats:62,  rent:850000,  pref:'神奈川県'},
-  {t:'ラ', n:'CONA 流山おおたかの森店',  open:'2026/04/15', fl:'1階',       tsubo:27,   seats:62,  rent:650000,  pref:'千葉県'},
-  {t:'直', n:'CONA 平塚店',              open:'2026/11/10', fl:'1階',       tsubo:21.9, seats:53,  rent:500000,  pref:'神奈川県'},
+  {t:'ラ', n:'CONA 渋谷店',              open:'2008/10/01', fl:'1階',       tsubo:9,    seats:15,  rent:320000,  pref:'東京都', sales:6815595, sm:11},
+  {t:'ラ', n:'UeCONA 道玄坂離れ店',      open:'2010/08/17', fl:'地下1階',   tsubo:22,   seats:50,  rent:518400,  pref:'東京都', sales:7071768, sm:11},
+  {t:'ラ', n:'CONA 新宿三丁目店',        open:'2011/02/02', fl:'1階',       tsubo:17,   seats:45,  rent:0,       pref:'東京都', sales:8600939, sm:11},
+  {t:'ラ', n:'UeCONA 田町店',            open:'2011/03/03', fl:'1階',       tsubo:12,   seats:21,  rent:331482,  pref:'東京都', sales:3417577, sm:11},
+  {t:'直', n:'CONA 上野店',              open:'2011/10/28', fl:'地下1階',   tsubo:22,   seats:37,  rent:641870,  pref:'東京都', sales:8895472, sm:11},
+  {t:'ラ', n:'CONA 幡ヶ谷店',            open:'2011/11/28', fl:'1階',       tsubo:25,   seats:52,  rent:450000,  pref:'東京都', sales:4738059, sm:11},
+  {t:'ラ', n:'CONA 分倍河原店',          open:'2012/08/06', fl:'1階',       tsubo:9,    seats:20,  rent:250000,  pref:'東京都', sales:1988095, sm:11},
+  {t:'直', n:'CONA 川崎店',              open:'2013/04/26', fl:'1階',       tsubo:28,   seats:65,  rent:832800,  pref:'神奈川県', sales:14202230, sm:11},
+  {t:'ラ', n:'CONA 市川店',              open:'2013/12/09', fl:'1階',       tsubo:24,   seats:55,  rent:371429,  pref:'千葉県', sales:5752926, sm:11},
+  {t:'直', n:'CONA 歌舞伎町店',          open:'2014/02/28', fl:'1階',       tsubo:23,   seats:50,  rent:899700,  pref:'東京都', sales:9965309, sm:11},
+  {t:'直', n:'CONA 麻布十番店',          open:'2014/03/18', fl:'1階',       tsubo:23.5, seats:38,  rent:570000,  pref:'東京都', sales:5644283, sm:11},
+  {t:'ラ', n:'CONA 大塚店',              open:'2014/07/08', fl:'1階',       tsubo:15,   seats:40,  rent:250000,  pref:'東京都', sales:3535325, sm:5},
+  {t:'ラ', n:'CONA 川越店',              open:'2015/01/25', fl:'1階',       tsubo:23,   seats:54,  rent:413280,  pref:'埼玉県', sales:1967171, sm:11},
+  {t:'ラ', n:'CONA 小岩店',              open:'2015/02/23', fl:'1〜2階',    tsubo:21.5, seats:47,  rent:280000,  pref:'東京都', sales:2863713, sm:11},
+  {t:'直', n:'CONA 所沢店',              open:'2015/02/26', fl:'1階',       tsubo:19.5, seats:56,  rent:670000,  pref:'埼玉県', sales:7794125, sm:11},
+  {t:'ラ', n:'CONA 長野伊那店',          open:'2015/09/24', fl:'1〜2階',    tsubo:28,   seats:78,  rent:140000,  pref:'長野県', sales:1888918, sm:11},
+  {t:'ラ', n:'CONA 八王子店',            open:'2015/10/14', fl:'1階',       tsubo:26.5, seats:60,  rent:610420,  pref:'東京都', sales:8459056, sm:11},
+  {t:'ラ', n:'CONA 江古田店',            open:'2015/10/22', fl:'地下1〜1階',tsubo:18.2, seats:40,  rent:230000,  pref:'東京都', sales:5589748, sm:11},
+  {t:'直', n:'CONA 恵比寿店',            open:'2016/01/22', fl:'1階',       tsubo:16,   seats:31,  rent:378000,  pref:'東京都', sales:3824354, sm:11},
+  {t:'ラ', n:'CONA 千葉駅前店',          open:'2016/04/05', fl:'地下1階',   tsubo:30.1, seats:54,  rent:301200,  pref:'千葉県', sales:3237697, sm:11},
+  {t:'直', n:'CONA 大宮店',              open:'2016/04/06', fl:'1階',       tsubo:30,   seats:78,  rent:1200000, pref:'埼玉県', sales:15409666, sm:11},
+  {t:'直', n:'CONA 町田店',              open:'2016/10/27', fl:'1〜3階',    tsubo:26.2, seats:47,  rent:555556,  pref:'東京都', sales:6164801, sm:11},
+  {t:'ラ', n:'CONA 沼津店',              open:'2016/11/11', fl:'1階',       tsubo:30,   seats:79,  rent:350000,  pref:'静岡県', sales:3124669, sm:11},
+  {t:'直', n:'CONA 蒲田店',              open:'2016/11/17', fl:'1階',       tsubo:24,   seats:51,  rent:450000,  pref:'東京都', sales:9279575, sm:9},
+  {t:'ラ', n:'CONA 鹿児島天文館店',      open:'2017/04/28', fl:'地下1階',   tsubo:40,   seats:60,  rent:150000,  pref:'鹿児島県', sales:4151205, sm:11},
+  {t:'ラ', n:'CONA 新越谷ヴァリエ店',   open:'2017/05/01', fl:'1階',       tsubo:40,   seats:90,  rent:1000000, pref:'埼玉県', sales:9729666, sm:11},
+  {t:'直', n:'CONA 渋谷宇田川店',        open:'2017/05/01', fl:'1階',       tsubo:24,   seats:53,  rent:960000,  pref:'東京都', sales:9220714, sm:11},
+  {t:'直', n:'CONA たまプラーザ店',      open:'2017/08/07', fl:'1階',       tsubo:24,   seats:62,  rent:430000,  pref:'神奈川県', sales:8556695, sm:11},
+  {t:'直', n:'CONA 立川店',              open:'2017/08/10', fl:'1階',       tsubo:26,   seats:54,  rent:897750,  pref:'東京都', sales:10306029, sm:11},
+  {t:'直', n:'CONA 横浜鶴屋町店',        open:'2017/09/12', fl:'1階',       tsubo:31.5, seats:70,  rent:950000,  pref:'神奈川県', sales:13781713, sm:11},
+  {t:'ラ', n:'CONA 五反田店',            open:'2018/04/20', fl:'1階',       tsubo:19.2, seats:52,  rent:596820,  pref:'東京都', sales:5564074, sm:11},
+  {t:'ラ', n:'CONA 熊本店',              open:'2018/04/25', fl:'2階',       tsubo:45,   seats:79,  rent:320000,  pref:'熊本県', sales:3890821, sm:11},
+  {t:'直', n:'CONA 船橋店',              open:'2018/05/23', fl:'1階',       tsubo:42,   seats:80,  rent:1600000, pref:'千葉県', sales:12272857, sm:11},
+  {t:'ラ', n:'CONABacca 府中店',         open:'2018/08/07', fl:'1階',       tsubo:21.9, seats:42,  rent:394000,  pref:'東京都', sales:2769098, sm:11},
+  {t:'直', n:'CONA 溝の口店',            open:'2019/11/28', fl:'1階',       tsubo:21.1, seats:42,  rent:450000,  pref:'神奈川県', sales:8299330, sm:11},
+  {t:'ラ', n:'CONA 西新宿小滝橋通り店', open:'2020/07/13', fl:'1階',       tsubo:20.4, seats:39,  rent:550000,  pref:'東京都', sales:7402005, sm:11},
+  {t:'直', n:'CONA 錦糸町店',            open:'2021/03/12', fl:'1〜2階',    tsubo:36,   seats:60,  rent:770000,  pref:'東京都', sales:10267413, sm:11},
+  {t:'直', n:'CONA 柏店',                open:'2021/08/23', fl:'地下1階',   tsubo:47.4, seats:64,  rent:503900,  pref:'千葉県', sales:9643218, sm:11},
+  {t:'ラ', n:'CONA 甲府店',              open:'2022/02/22', fl:'1階',       tsubo:21.9, seats:52,  rent:289608,  pref:'山梨県', sales:5312437, sm:11},
+  {t:'ラ', n:'CONA 木更津店',            open:'2022/07/28', fl:'1階',       tsubo:27.6, seats:50,  rent:242000,  pref:'千葉県', sales:4205180, sm:11},
+  {t:'直', n:'CONA 津田沼店',            open:'2024/04/25', fl:'1階',       tsubo:33.5, seats:79,  rent:700000,  pref:'千葉県', sales:8069470, sm:11},
+  {t:'ラ', n:'CONA 四日市駅前店',        open:'2024/06/21', fl:'2階',       tsubo:18.6, seats:47,  rent:150000,  pref:'三重県', sales:2191624, sm:11},
+  {t:'ラ', n:'CONA 大井町店',            open:'2024/07/13', fl:'1〜2階',    tsubo:20,   seats:42,  rent:570000,  pref:'東京都', sales:7002814, sm:11},
+  {t:'直', n:'CONA 田町芝浦店',          open:'2025/01/28', fl:'1階',       tsubo:21.7, seats:52,  rent:1000000, pref:'東京都', sales:8572809, sm:11},
+  {t:'直', n:'CONA 京急蒲田店',          open:'2025/08/26', fl:'1〜2階',    tsubo:27.8, seats:56,  rent:950000,  pref:'東京都', sales:9216822, sm:11},
+  {t:'直', n:'CONA 西新宿一丁目店',      open:'2025/09/20', fl:'1階',       tsubo:49.8, seats:112, rent:1755800, pref:'東京都', sales:13942473, sm:11},
+  {t:'直', n:'CONA 新宿東南口店',        open:'2025/10/21', fl:'1階',       tsubo:30,   seats:78,  rent:1840000, pref:'東京都', sales:10415082, sm:11},
+  {t:'ラ', n:'CONA 大森店',              open:'2026/02/25', fl:'2階',       tsubo:32,   seats:65,  rent:616000,  pref:'東京都', sales:9234412, sm:9},
+  {t:'直', n:'CONA 横浜西口店',          open:'2026/04/12', fl:'1階',       tsubo:21.3, seats:62,  rent:850000,  pref:'神奈川県', sales:9509400, sm:7},
+  {t:'ラ', n:'CONA 流山おおたかの森店',  open:'2026/04/15', fl:'1階',       tsubo:27,   seats:62,  rent:650000,  pref:'千葉県', sales:6360229, sm:7},
+  {t:'直', n:'CONA 平塚店',              open:'2026/11/10', fl:'1階',       tsubo:21.9, seats:53,  rent:500000,  pref:'神奈川県', sales:0, sm:0},
 ];
 
 function initStores() {
@@ -2289,7 +2293,7 @@ function sortStoresBy(key) {
   filterStores();
 }
 function updateStoreSortHeaders(v) {
-  const names = {tsubo:'坪数', rent:'家賃', tp:'坪単価'};
+  const names = {tsubo:'坪数', rent:'家賃', tp:'坪単価', sales:'月平均売上'};
   Object.keys(names).forEach(k => {
     const th = document.getElementById('sth-' + k);
     if (!th) return;
@@ -2313,6 +2317,7 @@ function filterStores() {
     const [sk, sd] = sortVal.split('-');
     const keyOf = s => sk === 'tsubo' ? (s.tsubo || 0)
                     : sk === 'rent'  ? (s.rent || 0)
+                    : sk === 'sales' ? (s.sales || 0)
                     : ((s.rent > 0 && s.tsubo > 0) ? s.rent / s.tsubo : 0);
     filtered.sort((a, b) => {
       const va = keyOf(a), vb = keyOf(b);
@@ -2350,6 +2355,7 @@ function filterStores() {
       <td style="text-align:center">${s.seats||'—'}</td>
       <td style="font-size:12px;${rentColor}">${rentStr}</td>
       <td style="font-size:12px;${tsuboColor}">${tsuboPriceStr}</td>
+      <td style="font-size:12px;font-weight:700;white-space:nowrap;">${s.sales > 0 ? '¥' + s.sales.toLocaleString('ja-JP') + (s.sm < 11 ? `<br><span style="font-size:10.5px;font-weight:500;color:var(--text-muted);">${s.sm}か月平均</span>` : '') : '<span style="color:var(--text-muted);font-weight:400;">—</span><br><span style="font-size:10.5px;font-weight:500;color:var(--text-muted);">開店月のみ</span>'}</td>
     </tr>`;
   }).join('');
 }

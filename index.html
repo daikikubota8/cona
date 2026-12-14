@@ -975,6 +975,44 @@
   .dc-faq-a p { font-size: 13.5px !important; line-height: 1.95 !important; color: #2A2724; margin: 0; }
   .dc-faq-a small { font-size: 12px; color: var(--text-secondary); }
   @media (max-width: 640px) { .dc-faq { grid-template-columns: 1fr; } }
+
+  /* ===== 店舗一覧 PDF出力（印刷用レイアウト） ===== */
+  #st-print { display: none; }
+  .stp-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #B91C1C; padding-bottom: 6px; margin-bottom: 8px; }
+  .stp-title { font-size: 20px; font-weight: 900; color: #1B1B1B; letter-spacing: .04em; }
+  .stp-title em { font-style: normal; color: #B91C1C; margin-right: 6px; }
+  .stp-date { font-size: 10px; color: #6B6760; text-align: right; line-height: 1.5; }
+  .stp-cond { font-size: 10px; color: #4A4540; margin-bottom: 8px; }
+  .stp-cond b { color: #B91C1C; }
+  .stp-sum { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 6px; }
+  .stp-sum > div { border: 1px solid #E5E3DF; border-top: 3px solid #D42B2B; border-radius: 4px; padding: 2px 8px; text-align: center; }
+  .stp-sum small { display: block; font-size: 8.5px; color: #6B6760; font-weight: 700; }
+  .stp-sum b { font-size: 14px; font-weight: 900; color: #B91C1C; }
+  .stp-avg { width: 100%; border-collapse: collapse; margin-bottom: 0; font-size: 10px; }
+  .stp-avg th { background: #F3EFEB; color: #4A4540; text-align: left; padding: 3px 8px; border: 1px solid #E5E3DF; font-weight: 800; }
+  .stp-avg td { padding: 3px 8px; border: 1px solid #E5E3DF; font-weight: 700; }
+  .stp-tbl { width: 100%; border-collapse: collapse; font-size: 10px; }
+  .stp-tbl thead { display: table-header-group; }
+  .stp-tbl th { background: #B91C1C; color: #fff; padding: 4px 6px; text-align: left; font-weight: 800; white-space: nowrap; }
+  .stp-tbl td { padding: 2.6px 6px; border-bottom: 1px solid #E5E3DF; vertical-align: middle; }
+  .stp-tbl tr { break-inside: avoid; page-break-inside: avoid; }
+  .stp-tbl tbody tr:nth-child(even) td { background: #FAF8F6; }
+  .stp-tbl thead .stp-gap th { background: #fff; height: 6mm; padding: 0; border: 0; }
+  .stp-tbl tfoot .stp-gap-f td { height: 11mm; padding: 0; border: 0; background: #fff !important; }
+  .stp-tbl .stp-note-r td { border: 0; padding: 5px 0 0; background: #fff !important; }
+  .stp-tbl .c { text-align: center; } .stp-tbl .r { text-align: right; white-space: nowrap; }
+  .stp-tbl .nm { font-weight: 800; }
+  .stp-tbl .sub { display: block; font-size: 7.5px; font-weight: 500; color: #8A8780; line-height: 1.1; }
+  .stp-tbl .na { color: #9D9B97; font-weight: 400; }
+  .stp-pill { display: inline-block; min-width: 18px; text-align: center; border-radius: 9px; padding: 0 5px; font-size: 9px; font-weight: 800; color: #fff; }
+  .stp-pill.d { background: #D42B2B; } .stp-pill.l { background: #2563EB; }
+  .stp-foot { margin-top: 8px; font-size: 8.5px; color: #8A8780; line-height: 1.7; }
+  @media print {
+    html, body { background: #fff !important; }
+    body.st-on .header, body.st-on .tab-bar, body.st-on .main, body.st-on #ui-progress, body.st-on .dc-fab, body.st-on .dc-lb { display: none !important; }
+    body.st-on #st-print { display: block !important; padding: 9mm 9mm 0; box-sizing: border-box; color: #1A1A1A; font-family: 'Hiragino Kaku Gothic ProN','Hiragino Sans','Yu Gothic UI','Meiryo',sans-serif; }
+    body.st-on #st-print * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
 </style>
 </head>
 <body>
@@ -999,6 +1037,8 @@
   <button class="tab-btn" onclick="switchTab('genka', this)">🔍 原価表</button>
   <button class="tab-btn" onclick="switchTab('labor', this)">👥 人件費シミュ</button>
 </div>
+
+<div id="st-print" aria-hidden="true"></div>
 
 <div class="main">
 
@@ -1647,7 +1687,9 @@
           <option value="sales-desc">月平均売上：高い順（降順）</option>
           <option value="sales-asc">月平均売上：低い順（昇順）</option>
         </select>
+        <button type="button" class="btn btn-primary btn-sm" id="store-pdf-btn" onclick="printStores()" style="white-space:nowrap;">📄 PDFで保存</button>
       </div>
+      <p class="sa-note" style="margin-top:10px;">※いま表示している絞り込み・並び順のままPDFになります。印刷画面が開いたら「PDFとして保存」を選んでください。</p>
     </div>
     <div class="card" style="overflow-x:auto;padding:0;">
       <table class="cost-table" id="store-table">
@@ -2164,6 +2206,7 @@ function switchTab(name, btn) {
   document.getElementById('tab-' + name).classList.add('active');
   btn.classList.add('active');
   document.body.classList.toggle('dc-on', name === 'doc');
+  document.body.classList.toggle('st-on', name === 'stores');
   if (name === 'doc') dcLoadImgs();
   if (name === 'stores')  { renderStoreStats(); renderStoreAverages(); filterStores(); }
   if (name === 'qa')      qaRender();
@@ -2289,8 +2332,9 @@ function updateStoreSortHeaders(v) {
     th.textContent = names[k] + mark;
   });
 }
-function filterStores() {
-  const q    = (document.getElementById('store-search')?.value || '').trim().toLowerCase();
+function getStoreView() {
+  const qRaw = (document.getElementById('store-search')?.value || '').trim();
+  const q    = qRaw.toLowerCase();
   const type = document.getElementById('store-filter-type')?.value || '';
   const pref = document.getElementById('store-filter-pref')?.value || '';
   const filtered = STORES.filter(s => {
@@ -2315,6 +2359,10 @@ function filterStores() {
       return sd === 'asc' ? va - vb : vb - va;
     });
   }
+  return { list: filtered, q: qRaw, type, pref, sortVal };
+}
+function filterStores() {
+  const { list: filtered, sortVal } = getStoreView();
   updateStoreSortHeaders(sortVal);
   const tbody  = document.getElementById('store-tbody');
   const empty  = document.getElementById('store-empty');
@@ -3053,6 +3101,76 @@ function uiOnTab(name, btn) {
 
 // ─── 出店稟議 ───────────────────────────────
 function jrToggle(open) { document.querySelectorAll('#jr-acc details').forEach(d => d.open = open); }
+
+// ─── 店舗一覧 PDF出力 ───────────────────────
+const ST_SORT_LABEL = {
+  'tsubo-desc':'坪数：大きい順', 'tsubo-asc':'坪数：小さい順', 'rent-desc':'家賃：高い順', 'rent-asc':'家賃：安い順',
+  'tp-desc':'坪単価：高い順', 'tp-asc':'坪単価：安い順', 'sales-desc':'月平均売上：高い順', 'sales-asc':'月平均売上：低い順'
+};
+function buildStorePrint() {
+  const el = document.getElementById('st-print');
+  if (!el) return;
+  const { list, q, type, pref, sortVal } = getStoreView();
+  const yen = n => '¥' + Math.round(n).toLocaleString('ja-JP');
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 現在`;
+  const direct = list.filter(s => s.t === '直'), lic = list.filter(s => s.t === 'ラ');
+  const prefs = new Set(list.map(s => s.pref)).size;
+  const conds = [];
+  if (type) conds.push('区分：<b>' + (type === '直' ? '直営のみ' : 'ライセンスのみ') + '</b>');
+  if (pref) conds.push('エリア：<b>' + esc(pref) + '</b>');
+  if (q)    conds.push('検索：<b>' + esc(q) + '</b>');
+  conds.push('並び順：<b>' + (ST_SORT_LABEL[sortVal] || '標準（OPEN日順）') + '</b>');
+  const filtered = !!(type || pref || q);
+  const avgRows = [['直営', direct, 'd'], ['ライセンス', lic, 'l']].filter(([, r]) => r.length).map(([label, r, c]) => {
+    const rents = r.filter(s => s.rent > 0).map(s => s.rent);
+    return `<tr><td><span class="stp-pill ${c}">${label}</span></td><td>${r.length}店舗</td><td>${avg(r.map(s => s.tsubo)).toFixed(1)}坪</td><td>${rents.length ? yen(avg(rents)) : '—'}${rents.length !== r.length ? `<span style="font-weight:500;color:#8A8780;font-size:8.5px;"> （家賃未入力${r.length - rents.length}店を除く）</span>` : ''}</td></tr>`;
+  }).join('');
+  const rowHtml = s => {
+    const tp = (s.rent > 0 && s.tsubo > 0) ? Math.round(s.rent / s.tsubo) : 0;
+    const lbl = s.sales > 0 ? (s.sl || (s.sm < 11 ? s.sm + 'か月平均' : '')) : (String(s.open).startsWith('2026/') ? '開店月のみ' : '未入力');
+    const sales = s.sales > 0 ? yen(s.sales) : '<span class="na">—</span>';
+    return `<tr>
+      <td class="c"><span class="stp-pill ${s.t === '直' ? 'd' : 'l'}">${s.t}</span></td>
+      <td class="nm">${esc(s.n)}</td><td>${esc(s.pref)}</td><td>${esc(String(s.open))}</td><td>${esc(s.fl)}</td>
+      <td class="c">${s.tsubo || '—'}</td><td class="c">${s.seats || '—'}</td>
+      <td class="r">${s.rent > 0 ? yen(s.rent) : '<span class="na">—</span>'}</td>
+      <td class="r">${tp > 0 ? yen(tp) : '<span class="na">—</span>'}</td>
+      <td class="r"><b>${sales}</b>${lbl ? `<span class="sub">${lbl}</span>` : ''}</td></tr>`;
+  };
+  const noteEl = document.getElementById('store-sales-note');
+  const noteTxt = (noteEl ? esc(noteEl.textContent) : '') + '<br>※坪単価＝家賃 ÷ 坪数。オープン予定の店舗を含みます。';
+  el.innerHTML = `
+    <div class="stp-head"><div class="stp-title"><em>CONA</em>店舗一覧</div><div class="stp-date">${dateStr}<br>CONA 情報ツール</div></div>
+    <div class="stp-cond">${filtered ? '【絞り込みあり】' : '【全店舗】'}　${conds.join('　／　')}</div>
+    <div class="stp-sum">
+      <div><small>${filtered ? '表示店舗数' : '総店舗数'}</small><b>${list.length}店</b></div>
+      <div><small>直営</small><b>${direct.length}店</b></div>
+      <div><small>ライセンス</small><b>${lic.length}店</b></div>
+      <div><small>都道府県</small><b>${prefs}</b></div>
+      <div><small>全店舗中</small><b>${list.length} / ${STORES.length}</b></div>
+    </div>
+    ${list.length ? `<table class="stp-avg"><thead><tr><th>区分（表示中の店舗の平均）</th><th>店舗数</th><th>平均坪数</th><th>平均家賃（月額）</th></tr></thead><tbody>${avgRows}</tbody></table>
+    <table class="stp-tbl"><thead><tr class="stp-gap"><th colspan="10"></th></tr><tr><th class="c">直/ラ</th><th>店名</th><th>都道府県</th><th>OPEN日</th><th>階</th><th class="c">坪数</th><th class="c">席数</th><th class="r">家賃</th><th class="r">坪単価</th><th class="r">月平均売上</th></tr></thead>
+    <tbody>${list.map(rowHtml).join('')}<tr class="stp-note-r"><td colspan="10"><div class="stp-foot">${noteTxt}</div></td></tr></tbody><tfoot><tr class="stp-gap-f"><td colspan="10"></td></tr></tfoot></table>` : '<p style="padding:30px;text-align:center;color:#8A8780;">該当する店舗がありません</p>'}
+    ${list.length ? '' : `<div class="stp-foot">${noteTxt}</div>`}`;
+}
+function stPageStyle(on) {
+  let st = document.getElementById('st-page-style');
+  if (on) {
+    if (!st) { st = document.createElement('style'); st.id = 'st-page-style'; document.head.appendChild(st); }
+    st.textContent = '@page { size: A4 landscape; margin: 0; }';
+  } else if (st) { st.remove(); }
+}
+function printStores() {
+  document.body.classList.add('st-on');
+  buildStorePrint();
+  stPageStyle(true);
+  window.print();
+}
+window.addEventListener('beforeprint', () => { if (document.getElementById('tab-stores')?.classList.contains('active')) { document.body.classList.add('st-on'); buildStorePrint(); stPageStyle(true); } });
+window.addEventListener('afterprint', () => { stPageStyle(false); if (!document.getElementById('tab-stores')?.classList.contains('active')) document.body.classList.remove('st-on'); });
 
 // ─── 初期化 ───────────────────────────────
 try { seedFaqs(); }         catch(e) { console.error('seedFaqs', e); }
